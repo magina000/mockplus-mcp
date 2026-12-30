@@ -1,0 +1,42 @@
+packages/cli/src/utils/config-file.ts
+  s_706da23512e831::t_1530ed63e4feda 111,123,136
+packages/server/package.json
+  s_706da23512e831::t_79a74e5d7fbc90 2
+packages/cli/src/commands/serve.ts
+  s_706da23512e831::t_ad911527b03377 3,7
+packages/cli/README.md
+  s_706da23512e831::t_0e72a25d79d11d 1,8,28
+  s_706da23512e831::t_98fac355f31cd0 11
+README.md
+  s_706da23512e831::t_720ce483cfb211 55,61,120,139,160,184,206,227
+  s_706da23512e831::t_6a40c4c2db523e 68
+packages/cli/src/commands/tool.ts
+  s_706da23512e831::t_87a6c85e331b43 23
+packages/cli/package.json
+  s_706da23512e831::t_a1bc2615d96b3b 32
+  s_706da23512e831::t_61f8a42f4724ab 2
+packages/server/README.md
+  s_706da23512e831::t_84a29a7684443f 1,11,35,41
+packages/cli/package-lock.json
+  s_706da23512e831::t_acaa6ceaa5037c 2,8,12,518-528
+packages/server/package-lock.json
+  s_706da23512e831::t_97c1ebf957fa8b 2,8
+pnpm-lock.yaml
+  s_706da23512e831::t_b800e74fd8a60f 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8a04bdaacbff3fb5ab85469572df5b69988b84bc",
+  "prompts": {},
+  "sessions": {
+    "s_706da23512e831": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5d788405-1495-4e9b-9707-916587576bb7",
+        "model": "headless"
+      },
+      "human_author": "蔡敏杰 <1070319748@qq.com>"
+    }
+  }
+}
