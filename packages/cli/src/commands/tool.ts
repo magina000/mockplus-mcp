@@ -20,7 +20,7 @@ import {
   generateDesignSystemRules,
   getDesignScreenshot,
   buildPageTreeXml,
-} from '@mockplus-mcp/server';
+} from '@magina000/mockplus-mcp-server';
 import { readConfig } from '../utils/config-file.js';
 
 /** 注册 tool 子命令 */

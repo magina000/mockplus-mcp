@@ -1,14 +1,14 @@
-# @mockplus-mcp/cli
+# @magina000/mockplus-mcp-cli
 
 摹客 MCP 命令行工具 —— 启动 Mockplus MCP Server，将摹客设计数据接入 AI 编码助手（Trae / Cursor / Claude Code / VS Code Copilot）。
 
 ## 安装
 
 ```bash
-npm install -g @mockplus-mcp/cli@latest
+npm install -g @magina000/mockplus-mcp-cli@latest
 ```
 
-> `@mockplus-mcp/cli` 内置了 `@mockplus-mcp/server` 和 Python 脚本，安装后无需额外配置即可使用。
+> `@magina000/mockplus-mcp-cli` 内置了 `@magina000/mockplus-mcp-server` 和 Python 脚本，安装后无需额外配置即可使用。
 
 验证安装：
 
@@ -25,7 +25,7 @@ mockplus-mcp --help
   "mcpServers": {
     "mockplus-mcp": {
       "command": "npx",
-      "args": ["-y", "@mockplus-mcp/cli@latest", "serve"],
+      "args": ["-y", "@magina000/mockplus-mcp-cli@latest", "serve"],
       "env": {
         "MOCKPLUS_USERNAME": "邮箱或手机号",
         "MOCKPLUS_PASSWORD": "登录密码"

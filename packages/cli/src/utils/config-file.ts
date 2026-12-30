@@ -108,7 +108,7 @@ export function generateMCPClientConfig(): string {
         mcpServers: {
           'mockplus-mcp': {
             command: 'npx',
-            args: ['-y', '@mockplus-mcp/cli', 'serve'],
+            args: ['-y', '@magina000/mockplus-mcp-cli', 'serve'],
             env,
           },
         },
@@ -120,7 +120,7 @@ export function generateMCPClientConfig(): string {
         mcpServers: {
           'mockplus-mcp': {
             command: 'npx',
-            args: ['-y', '@mockplus-mcp/cli', 'serve'],
+            args: ['-y', '@magina000/mockplus-mcp-cli', 'serve'],
             env,
           },
         },
@@ -133,7 +133,7 @@ export function generateMCPClientConfig(): string {
           'mockplus-mcp': {
             type: 'stdio',
             command: 'npx',
-            args: ['-y', '@mockplus-mcp/cli', 'serve'],
+            args: ['-y', '@magina000/mockplus-mcp-cli', 'serve'],
             env,
           },
         },

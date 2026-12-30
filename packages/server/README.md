@@ -1,4 +1,4 @@
-# @mockplus-mcp/server
+# @magina000/mockplus-mcp-server
 
 Mockplus MCP Server —— 基于 MCP 协议，将摹客设计数据暴露为 AI 编码助手可消费的 Tools。对标 Figma MCP，支持设计上下文获取、截图、Design Token 提取、切图下载、代码生成和设计系统规范输出。
 
@@ -8,7 +8,7 @@ Mockplus MCP Server —— 基于 MCP 协议，将摹客设计数据暴露为 AI
 AI Client (Trae/Cursor/Claude)
   │ stdio (MCP Protocol)
   ▼
-@mockplus-mcp/server          ← 本包
+@magina000/mockplus-mcp-server          ← 本包
   │ child_process
   ▼
 mockplus.py (Python)      ← mockplus-context 脚本
@@ -32,13 +32,13 @@ app.mockplus.cn REST API  ← 摹客云服务
 ## 安装
 
 ```bash
-npm install @mockplus-mcp/server
+npm install @magina000/mockplus-mcp-server
 ```
 
 ## 编程方式使用
 
 ```typescript
-import { startServer } from '@mockplus-mcp/server';
+import { startServer } from '@magina000/mockplus-mcp-server';
 
 // 启动 MCP Server（stdio 传输）
 await startServer();

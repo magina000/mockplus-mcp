@@ -1,10 +1,10 @@
 /**
  * mockplus-mcp serve 命令
- * 启动 MCP Server (通过 @mockplus-mcp/server 依赖启动)
+ * 启动 MCP Server (通过 @magina000/mockplus-mcp-server 依赖启动)
  */
 
 import { readConfig } from '../utils/config-file.js';
-import { startServer, VERSION as SERVER_VERSION } from '@mockplus-mcp/server';
+import { startServer, VERSION as SERVER_VERSION } from '@magina000/mockplus-mcp-server';
 
 export async function serveCommand(): Promise<void> {
   const config = readConfig();

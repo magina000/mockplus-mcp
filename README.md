@@ -52,20 +52,20 @@ python --version   # 或 py -3 --version
 无需安装，直接运行：
 
 ```bash
-npx @mockplus-mcp/cli@latest serve
+npx @magina000/mockplus-mcp-cli@latest serve
 ```
 
 ### 方式 2：全局安装
 
 ```bash
-npm install -g @mockplus-mcp/cli@latest
+npm install -g @magina000/mockplus-mcp-cli@latest
 mockplus-mcp serve
 ```
 
 升级到最新版本（CLI 与 server 需同时更新）：
 
 ```bash
-npm install -g @mockplus-mcp/server@latest @mockplus-mcp/cli@latest
+npm install -g @magina000/mockplus-mcp-server@latest @magina000/mockplus-mcp-cli@latest
 ```
 
 ### 方式 3：本地开发
@@ -117,7 +117,7 @@ export MOCKPLUS_USERNAME="邮箱或手机号"
 export MOCKPLUS_PASSWORD="登录密码"
 
 # 2. 启动 Server
-npx @mockplus-mcp/cli@latest serve
+npx @magina000/mockplus-mcp-cli@latest serve
 
 # 3. 在 AI 编辑器中配置 MCP（见下方各编辑器 JSON）
 # 4. 在 AI 对话中粘贴摹客设计稿 URL 即可
@@ -136,7 +136,7 @@ Trae MCP 配置文件位于项目目录的 `.trae/mcp.json`：
   "mcpServers": {
     "mockplus-mcp": {
       "command": "npx",
-      "args": ["-y", "@mockplus-mcp/cli@latest", "serve"],
+      "args": ["-y", "@magina000/mockplus-mcp-cli@latest", "serve"],
       "env": {
         "MOCKPLUS_USERNAME": "邮箱或手机号",
         "MOCKPLUS_PASSWORD": "登录密码"
@@ -157,7 +157,7 @@ Trae MCP 配置文件位于项目目录的 `.trae/mcp.json`：
   "mcpServers": {
     "mockplus-mcp": {
       "command": "npx",
-      "args": ["-y", "@mockplus-mcp/cli@latest", "serve"],
+      "args": ["-y", "@magina000/mockplus-mcp-cli@latest", "serve"],
       "env": {
         "MOCKPLUS_USERNAME": "邮箱或手机号",
         "MOCKPLUS_PASSWORD": "登录密码"
@@ -181,7 +181,7 @@ Trae MCP 配置文件位于项目目录的 `.trae/mcp.json`：
   "mcpServers": {
     "mockplus-mcp": {
       "command": "npx",
-      "args": ["-y", "@mockplus-mcp/cli@latest", "serve"],
+      "args": ["-y", "@magina000/mockplus-mcp-cli@latest", "serve"],
       "env": {
         "MOCKPLUS_USERNAME": "邮箱或手机号",
         "MOCKPLUS_PASSWORD": "登录密码"
@@ -203,7 +203,7 @@ Trae MCP 配置文件位于项目目录的 `.trae/mcp.json`：
     "mockplus-mcp": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@mockplus-mcp/cli@latest", "serve"],
+      "args": ["-y", "@magina000/mockplus-mcp-cli@latest", "serve"],
       "env": {
         "MOCKPLUS_USERNAME": "邮箱或手机号",
         "MOCKPLUS_PASSWORD": "登录密码"
@@ -224,7 +224,7 @@ Trae MCP 配置文件位于项目目录的 `.trae/mcp.json`：
   "mcpServers": {
     "mockplus-mcp": {
       "command": "npx",
-      "args": ["-y", "@mockplus-mcp/cli@latest", "serve"],
+      "args": ["-y", "@magina000/mockplus-mcp-cli@latest", "serve"],
       "env": {
         "MOCKPLUS_USERNAME": "邮箱或手机号",
         "MOCKPLUS_PASSWORD": "登录密码"

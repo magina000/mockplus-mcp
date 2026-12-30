@@ -1,5 +1,5 @@
 {
-  "name": "@mockplus-mcp/cli",
+  "name": "@magina000/mockplus-mcp-cli",
   "version": "0.2.6",
   "license": "MIT",
   "description": "Mockplus MCP CLI - 启动摹客 MCP Server 并在本地调用设计数据工具",
@@ -29,7 +29,7 @@
     "prepack": "npm run copy:scripts && npm run build"
   },
   "dependencies": {
-    "@mockplus-mcp/server": "^0.2.6",
+    "@magina000/mockplus-mcp-server": "^0.2.6",
     "commander": "^12.0.0",
     "zod": "^3.23.0"
   },
