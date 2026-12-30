@@ -1,5 +1,5 @@
 /**
- * moke-mcp tool —— 本地直接调用 MCP Tools
+ * mockplus-mcp tool —— 本地直接调用 MCP Tools
  * 无需 MCP 客户端，等价于 MCP 协议暴露的 7 个工具：
  * get_metadata / get_design_context / get_screenshot / get_variable_defs /
  * download_design_images / get_design_data / create_design_system_rules
@@ -20,7 +20,7 @@ import {
   generateDesignSystemRules,
   getDesignScreenshot,
   buildPageTreeXml,
-} from '@moke-mcp/server';
+} from '@mockplus-mcp/server';
 import { readConfig } from '../utils/config-file.js';
 
 /** 注册 tool 子命令 */
@@ -57,7 +57,7 @@ export function registerToolCommand(program: Command): void {
     .argument('<url>', '摹客设计稿 URL')
     .option('-f, --format <fmt>', '输出格式: yaml|json', 'yaml')
     .option('--raw', '输出未蒸馏原文（默认是蒸馏压缩后的数据）')
-    .option('--scale <num>', '输出单位缩放系数（覆盖 env MOKE_SCALE / config output.scale；如 ios2x→逻辑值传 0.5）')
+    .option('--scale <num>', '输出单位缩放系数（覆盖 env MOCKPLUS_SCALE / config output.scale；如 ios2x→逻辑值传 0.5）')
     .option('-o, --out <path>', '导出为文本文件（默认输出到终端）')
     .action(async (url: string, opts: { format: string; raw?: boolean; scale?: string; out?: string }) => {
       try {
@@ -73,13 +73,13 @@ export function registerToolCommand(program: Command): void {
     .command('get_screenshot')
     .description('获取整页 @2x 截图（默认保存 PNG 文件，--base64 输出原始数据）')
     .argument('<url>', '摹客设计稿 URL')
-    .option('-o, --output <path>', 'PNG 保存路径（默认 ./moke-screenshot-{timestamp}.png）')
+    .option('-o, --output <path>', 'PNG 保存路径（默认 ./mockplus-screenshot-{timestamp}.png）')
     .option('--base64', '输出 base64 到 stdout 而非保存文件')
     .action(async (url: string, opts: { output?: string; base64?: boolean }) => {
       try {
         parseMockplusUrl(url);
 
-        const tmpDir = path.join(os.tmpdir(), `moke-screenshot-${Date.now()}`);
+        const tmpDir = path.join(os.tmpdir(), `mockplus-screenshot-${Date.now()}`);
         await fetchAllAssets(url, tmpDir);
 
         const screenshot = getDesignScreenshot(tmpDir);
@@ -92,7 +92,7 @@ export function registerToolCommand(program: Command): void {
           return;
         }
 
-        const outPath = opts.output || path.join(process.cwd(), `moke-screenshot-${Date.now()}.png`);
+        const outPath = opts.output || path.join(process.cwd(), `mockplus-screenshot-${Date.now()}.png`);
         fs.writeFileSync(outPath, Buffer.from(screenshot.data, 'base64'));
         console.log(`截图已保存: ${outPath} (${screenshot.mimeType})`);
       } catch (err) {
@@ -162,7 +162,7 @@ export function registerToolCommand(program: Command): void {
     .argument('<url>', '摹客设计稿 URL')
     .option('-f, --format <fmt>', '输出格式: yaml|json', 'yaml')
     .option('--raw', '输出未蒸馏原文（默认是蒸馏压缩后的数据）')
-    .option('--scale <num>', '输出单位缩放系数（覆盖 env MOKE_SCALE / config output.scale；如 ios2x→逻辑值传 0.5）')
+    .option('--scale <num>', '输出单位缩放系数（覆盖 env MOCKPLUS_SCALE / config output.scale；如 ios2x→逻辑值传 0.5）')
     .option('-o, --out <path>', '导出为文本文件（默认输出到终端）')
     .action(async (url: string, opts: { format: string; raw?: boolean; scale?: string; out?: string }) => {
       try {
@@ -215,14 +215,14 @@ async function outputDesignData(
   }
 }
 
-/** 解析最终缩放系数：CLI --scale > env MOKE_SCALE > 配置 output.scale > 1 */
+/** 解析最终缩放系数：CLI --scale > env MOCKPLUS_SCALE > 配置 output.scale > 1 */
 function resolveOutputScale(explicit?: string): number {
   const pick = (v: string | undefined): number | undefined => {
     if (v === undefined) return undefined;
     const n = Number(v);
     return Number.isFinite(n) && n > 0 ? n : undefined;
   };
-  return pick(explicit) ?? pick(process.env.MOKE_SCALE) ?? (readConfig().output.scale || 1);
+  return pick(explicit) ?? pick(process.env.MOCKPLUS_SCALE) ?? pick(process.env.MOKE_SCALE) ?? (readConfig().output.scale || 1);
 }
 
 /** 统一错误输出（stderr + 非零退出码） */

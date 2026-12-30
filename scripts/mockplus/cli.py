@@ -18,60 +18,39 @@ import transform as _transform
 
 
 # ============================================================
-# cookie
+# login
 # ============================================================
 
-def action_cookie(args) -> int:
-    sub = args.cookie_cmd
-
-    if sub == "set":
-        if getattr(args, "from_file", None):
-            p = Path(args.from_file)
-            if not p.exists():
-                print(f"ERR: 文件不存在: {p}", file=sys.stderr)
-                return 11
-            content = p.read_text(encoding="utf-8-sig")
-        elif sys.stdin.isatty():
-            print("粘贴 cookie(单行),回车结束:", file=sys.stderr)
-            content = sys.stdin.readline()
-        else:
-            content = sys.stdin.read()
-        if not content.strip():
-            print("ERR: cookie 为空", file=sys.stderr)
-            return 12
-        client.write_cookie(content)
-        print(f"OK: cookie 已写入 {client.cookie_file_path()}", file=sys.stderr)
-        return 0
+def action_login(args) -> int:
+    sub = args.login_cmd
 
     if sub == "test":
-        return client.test_cookie_api(args.app_id)
+        if getattr(args, "app_id", None):
+            return client.test_cookie_api(args.app_id)
+        return client.test_login()
 
     if sub == "status":
         s = client.cookie_status()
         if getattr(args, "json", False):
             print(json.dumps(s, ensure_ascii=False))
             return 0
-        if not s["exists"]:
-            print(f"Status:  未配置(运行 `mockplus cookie set`)")
-            print(f"Path:    {s['path']}")
-            return 0
-        print(f"Path:    {s['path']}")
-        print(f"Mode:    {s['mode']}")
-        if "set_at" in s:
-            print(f"SetAt:   {time.ctime(s['set_at'])}")
-        if "expires_at" in s:
-            print(f"Expires: {time.ctime(s['expires_at'])} ({s['days_left']} 天后)")
+        print(f"Username configured: {s.get('username_configured')}")
+        print(f"Password configured: {s.get('password_configured')}")
+        if s.get("username"):
+            print(f"Username: {s['username']}")
+        print(f"Session:  {'已缓存' if s.get('exists') else '未缓存'}")
+        print(f"Path:     {s['path']}")
+        if s.get("exists"):
+            print(f"Mode:     {s.get('mode')}")
+            if "set_at" in s:
+                print(f"SetAt:    {time.ctime(s['set_at'])}")
+            if "expires_at" in s:
+                print(f"Expires:  {time.ctime(s['expires_at'])} ({s['days_left']} 天后)")
         return 0
 
     if sub == "clear":
-        fp = client.cookie_file_path()
-        if fp.exists():
-            fp.unlink()
-            print(f"OK: 已删除 {fp}", file=sys.stderr)
-        return 0
-
-    if sub == "path":
-        print(client.cookie_file_path())
+        client.clear_session()
+        print(f"OK: 已清除会话缓存 {client.cookie_file_path()}", file=sys.stderr)
         return 0
 
     return 2

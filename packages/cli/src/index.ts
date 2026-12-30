@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * moke-mcp CLI 入口
+ * mockplus-mcp CLI 入口
  * 摹客 MCP Server 命令行工具
  */
 
@@ -8,26 +8,24 @@ import { Command } from 'commander';
 import { initCommand } from './commands/init.js';
 import { serveCommand } from './commands/serve.js';
 import { configShowCommand, configSetCommand } from './commands/config.js';
-import { cookieSetCommand, cookieStatusCommand, cookieClearCommand, cookieShowPathCommand } from './commands/cookie.js';
+import { loginStatusCommand, loginTestCommand, loginClearCommand, loginGuideCommand } from './commands/login.js';
 import { registerToolCommand } from './commands/tool.js';
 import { getCliVersion } from './utils/version.js';
 
 const program = new Command();
 
 program
-  .name('moke-mcp')
+  .name('mockplus-mcp')
   .description('摹客 MCP Server - 将摹客设计数据接入 AI 编码助手')
   .version(getCliVersion());
 
-// init 命令
 program
   .command('init')
-  .description('初始化项目配置 (.moke-mcp.json)')
+  .description('初始化项目配置 (.mockplus-mcp.json)')
   .action(() => {
     initCommand();
   });
 
-// serve 命令
 program
   .command('serve')
   .description('启动 MCP Server (供 AI 客户端调用)')
@@ -35,7 +33,6 @@ program
     serveCommand();
   });
 
-// config 命令组
 const configCmd = program
   .command('config')
   .description('管理配置文件');
@@ -56,40 +53,38 @@ configCmd
     configSetCommand(key, value);
   });
 
-// cookie 命令组
-const cookieCmd = program
-  .command('cookie')
-  .description('管理 Mockplus Cookie（用于 API 认证）');
+const loginCmd = program
+  .command('login')
+  .description('管理摹客账号登录（读取 MOCKPLUS_USERNAME / MOCKPLUS_PASSWORD）');
 
-cookieCmd
-  .command('set')
-  .description('交互式设置 Cookie（从浏览器复制粘贴）')
-  .action(() => {
-    cookieSetCommand();
-  });
-
-cookieCmd
+loginCmd
   .command('status')
-  .description('检查 Cookie 状态和环境变量配置')
+  .description('检查账号环境变量和会话缓存状态')
   .action(() => {
-    cookieStatusCommand();
+    loginStatusCommand();
   });
 
-cookieCmd
+loginCmd
+  .command('test')
+  .description('使用环境变量账号登录并验证联通')
+  .action(() => {
+    loginTestCommand();
+  });
+
+loginCmd
   .command('clear')
-  .description('清除 Cookie')
+  .description('清除本地会话缓存')
   .action(() => {
-    cookieClearCommand();
+    loginClearCommand();
   });
 
-cookieCmd
+loginCmd
   .command('guide')
-  .description('显示 Cookie 配置完整指南')
+  .description('显示账号登录配置指南')
   .action(() => {
-    cookieShowPathCommand();
+    loginGuideCommand();
   });
 
-// tool 命令组（本地直接调用 MCP Tools）
 registerToolCommand(program);
 
 program.parse();

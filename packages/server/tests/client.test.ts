@@ -1,7 +1,7 @@
 /**
  * api/client.ts 契约测试
  * mock child_process.spawn,验证与 Python 脚本的参数契约(P0 回归):
- *  - checkCookieStatus 必须传 --json 并解析结构化 stdout
+ *  - checkCookieStatus 必须传 login status --json 并解析结构化 stdout
  *  - downloadImages 必须传 --json 并解析真实下载统计
  */
 import { EventEmitter } from 'events';
@@ -67,13 +67,13 @@ describe('checkCookieStatus 契约', () => {
   });
 
   it('传 --json 并解析结构化 stdout', async () => {
-    mockSpawn.mockReturnValue(makeProc(JSON.stringify({ path: '/tmp/cookie', exists: true, days_left: 10 })) as never);
+    mockSpawn.mockReturnValue(makeProc(JSON.stringify({ path: '/tmp/session', exists: true, days_left: 10 })) as never);
     const status = await checkCookieStatus('app1');
     expect(mockSpawn).toHaveBeenCalledTimes(1);
     const args = mockSpawn.mock.calls[0][1] as string[];
-    expect(args).toContain('cookie');
+    expect(args).toContain('login');
     expect(args).toContain('--json');
-    expect(status).toEqual({ path: '/tmp/cookie', exists: true, days_left: 10 });
+    expect(status).toEqual({ path: '/tmp/session', exists: true, days_left: 10 });
   });
 
   it('stdout 非 JSON 时回退假状态而不抛', async () => {

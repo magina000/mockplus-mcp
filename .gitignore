@@ -3,6 +3,7 @@ dist/
 *.tsbuildinfo
 .env
 .moke-mcp.json
+.mockplus-mcp.json
 
 # IDE
 .idea/
@@ -22,6 +23,7 @@ packages/*/scripts/mockplus/
 
 # 测试/运行时产物
 design.yaml
+mockplus-screenshot-*.png
 moke-screenshot-*.png
 *.yaml
 !scripts/mockplus/tests/fixtures/*.yaml

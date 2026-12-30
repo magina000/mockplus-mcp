@@ -28,7 +28,7 @@ import * as path from 'path';
 /** 创建 MCP Server 实例 */
 export function createMcpServer(): McpServer {
   const server = new McpServer({
-    name: 'moke-mcp',
+    name: 'mockplus-mcp',
     version: getPackageVersion(),
   });
 
@@ -102,7 +102,7 @@ export function createMcpServer(): McpServer {
       try {
         parseMockplusUrl(url);
 
-        const tmpDir = path.join(os.tmpdir(), `moke-screenshot-${Date.now()}`);
+        const tmpDir = path.join(os.tmpdir(), `mockplus-screenshot-${Date.now()}`);
         await fetchAllAssets(url, tmpDir);
 
         const screenshot = getDesignScreenshot(tmpDir);

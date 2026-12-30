@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mockplus-context skill 主入口(v0.7.0)。
-   子命令: data / download / all / tree / cookie
+   子命令: data / download / all / tree / login
 """
 import argparse
 import sys
@@ -22,7 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="坐标语义:relative=包含树重建+相对父坐标(默认);"
                         "absolute=v0.5 画布绝对坐标(回滚通道)")
     g.add_argument("--raw", action="store_true",
-                   help="输出未蒸馏原文(v0.6 形态;默认 YAML 经 distill 蒸馏 −~49%)")
+                   help="输出未蒸馏原文(v0.6 形态;默认 YAML 经 distill 蒸馏 −~49%%)")
     g.add_argument("--stats", action="store_true", help="额外打印统计到 stderr")
     g.add_argument("--refresh", action="store_true", help="跳过 cache 重拉")
     g.add_argument("--scale", type=float, default=1.0,
@@ -57,18 +57,16 @@ def build_parser() -> argparse.ArgumentParser:
                    help="输出扁平 JSON {pages, groups}(供 MCP server 消费,忽略 --format)")
     g.add_argument("--refresh", action="store_true")
 
-    # cookie
-    g = sub.add_parser("cookie", help="Cookie 管理")
-    csub = g.add_subparsers(dest="cookie_cmd", required=True)
-    cset = csub.add_parser("set")
-    cset.add_argument("--from-file", help="从文件读 cookie(默认 stdin)")
-    ctest = csub.add_parser("test")
-    ctest.add_argument("app_id")
-    cstatus = csub.add_parser("status")
-    cstatus.add_argument("--json", action="store_true",
+    # login
+    g = sub.add_parser("login", help="账号登录与会话管理")
+    lsub = g.add_subparsers(dest="login_cmd", required=True)
+    ltest = lsub.add_parser("test")
+    ltest.add_argument("app_id", nargs="?", default=None,
+                       help="可选:同时验证指定项目 design index")
+    lstatus = lsub.add_parser("status")
+    lstatus.add_argument("--json", action="store_true",
                          help="JSON 输出(供 MCP server 消费)")
-    csub.add_parser("clear")
-    csub.add_parser("path")
+    lsub.add_parser("clear")
 
     return p
 
@@ -82,11 +80,11 @@ def main(argv=None) -> int:
         if reconfigure is not None:
             reconfigure(**kw)
     args = build_parser().parse_args(argv)
-    # 延迟 import,避免没装 PyYAML 时也能跑 cookie/tree
+    # 延迟 import,避免没装 PyYAML 时也能跑 login/tree
     import cli
 
-    if args.cmd == "cookie":
-        return cli.action_cookie(args)
+    if args.cmd == "login":
+        return cli.action_login(args)
     if args.cmd == "tree":
         return cli.action_tree(args)
     if args.cmd == "data":

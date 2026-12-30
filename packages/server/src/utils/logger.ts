@@ -17,7 +17,7 @@ export const logger = {
   },
 
   debug(...args: unknown[]): void {
-    if (process.env.MOKE_MCP_DEBUG) {
+    if (process.env.MOCKPLUS_MCP_DEBUG || process.env.MOKE_MCP_DEBUG) {
       console.error(`[DEBUG] ${new Date().toISOString()}`, ...args);
     }
   },

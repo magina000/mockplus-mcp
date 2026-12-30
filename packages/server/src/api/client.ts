@@ -139,10 +139,7 @@ function spawnPython(
  */
 async function runPython(args: string[], stdin?: string): Promise<PythonResult> {
   const env = withPythonUtf8Env(process.env);
-  // 如果设置了 MOKE_COOKIE 环境变量，映射为 MOCKPLUS_COOKIE（Python 脚本识别的变量）
-  if (process.env.MOKE_COOKIE) {
-    env.MOCKPLUS_COOKIE = process.env.MOKE_COOKIE;
-  }
+  // 账号密码由 Python 脚本直接读取 MOCKPLUS_USERNAME / MOCKPLUS_PASSWORD
 
   const scriptPath = path.join(SCRIPTS_DIR, 'mockplus.py');
   const candidates = resolvedPython ? [resolvedPython] : getPythonCandidates();
@@ -158,7 +155,7 @@ async function runPython(args: string[], stdin?: string): Promise<PythonResult> 
   const tried = candidates.map((c) => [c.cmd, ...c.args].join(' ')).join(', ');
   throw new MockplusError(
     `Python 脚本执行失败: 未找到可用的 Python 3 解释器(已尝试: ${tried})。` +
-      '请确保已安装 Python 3，或通过环境变量 MOKE_PYTHON 指定解释器路径',
+      '请确保已安装 Python 3，或通过环境变量 MOCKPLUS_PYTHON 指定解释器路径',
     'PYTHON_ERROR'
   );
 }
@@ -170,22 +167,19 @@ function handleResult(result: PythonResult, context: string): string {
   if (result.code !== 0) {
     const errorMsg = mapExitCodeToMessage(result.code, result.stderr, context);
 
-    // 检查 cookie 相关错误，给出引导提示
     if (result.code === MockplusExitCode.COOKIE_NOT_CONFIGURED) {
       throw new MockplusError(
-        `${errorMsg}\n\n请先配置 Cookie：\n` +
-          '  方式1: export MOKE_COOKIE="你的cookie"  （推荐）\n' +
-          '  方式2: 运行 moke-mcp cookie set 交互式输入\n' +
-          '  方式3: 手动写入 ~/.config/mockplus/cookie\n\n' +
-          '获取 Cookie: 浏览器登录 app.mockplus.cn → F12 → Application → Cookies → 复制所有 name=value\n',
-        'COOKIE_NOT_CONFIGURED'
+        `${errorMsg}\n\n请先配置摹客账号：\n` +
+          '  MOCKPLUS_USERNAME=邮箱或手机号\n' +
+          '  MOCKPLUS_PASSWORD=登录密码\n',
+        'CREDENTIALS_NOT_CONFIGURED'
       );
     }
 
     if (result.code === MockplusExitCode.COOKIE_REJECTED) {
       throw new MockplusError(
-        `${errorMsg}\n\nCookie 已过期或被拒绝，请重新获取并配置 Cookie\n`,
-        'COOKIE_REJECTED'
+        `${errorMsg}\n\n登录失败或会话被拒绝，请检查 MOCKPLUS_USERNAME / MOCKPLUS_PASSWORD\n`,
+        'LOGIN_REJECTED'
       );
     }
 
@@ -201,11 +195,11 @@ function handleResult(result: PythonResult, context: string): string {
 function mapExitCodeToMessage(code: number, stderr: string, context: string): string {
   switch (code) {
     case MockplusExitCode.COOKIE_NOT_CONFIGURED:
-      return 'Cookie 未配置';
+      return '账号未配置';
     case MockplusExitCode.COOKIE_EMPTY:
-      return 'Cookie 为空';
+      return '账号或密码为空';
     case MockplusExitCode.COOKIE_REJECTED:
-      return 'Cookie 已过期或被拒绝';
+      return '登录失败或会话被拒绝';
     case MockplusExitCode.HTTP_ERROR:
       return `网络请求失败: ${stderr || '请检查网络连接'}`;
     case MockplusExitCode.API_ERROR:
@@ -391,38 +385,34 @@ export async function fetchPageTreeForMetadata(url: string): Promise<PageTreeNod
 }
 
 /**
- * 检查 Cookie 状态
+ * 检查登录/会话状态
  */
-export async function checkCookieStatus(appId: string): Promise<CookieStatus> {
-  logger.info('[API] 检查 Cookie 状态');
+export async function checkCookieStatus(_appId?: string): Promise<CookieStatus> {
+  logger.info('[API] 检查登录状态');
 
-  // --json: Python 侧输出结构化状态(P0:旧实现解析纯文本 stdout 必失败)
-  const result = await runPython(['cookie', 'status', '--json']);
-  handleResult(result, '检查 Cookie');
+  const result = await runPython(['login', 'status', '--json']);
+  handleResult(result, '检查登录状态');
 
   try {
     return JSON.parse(result.stdout) as CookieStatus;
   } catch {
-    return { path: '~/.config/mockplus/cookie', exists: false };
+    return { path: '~/.config/mockplus/session', exists: false };
   }
 }
 
-/**
- * Cookie 功能实现（仅供 CLI 使用）
- */
-export async function setCookie(content: string): Promise<void> {
-  logger.info('[API] 设置 Cookie');
-
-  const result = await runPython(['cookie', 'set'], content);
-  handleResult(result, '设置 Cookie');
+/** 使用环境变量账号登录并验证 user/info */
+export async function testLogin(): Promise<string> {
+  logger.info('[API] 测试登录');
+  const result = await runPython(['login', 'test']);
+  return handleResult(result, '测试登录');
 }
 
 export async function clearCookie(): Promise<void> {
-  logger.info('[API] 清除 Cookie');
+  logger.info('[API] 清除会话缓存');
 
-  const result = await runPython(['cookie', 'clear']);
+  const result = await runPython(['login', 'clear']);
   if (result.code !== 0) {
-    logger.warn('清除 Cookie 警告:', result.stderr);
+    logger.warn('清除会话警告:', result.stderr);
   }
 }
 

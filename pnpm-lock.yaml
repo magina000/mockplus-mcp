@@ -10,7 +10,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@moke-mcp/server':
+      '@mockplus-mcp/server':
         specifier: ^0.2.6
         version: link:../server
       commander:

@@ -1,6 +1,6 @@
 /**
  * Python 解释器解析
- * 优先级: env MOKE_PYTHON(仅用它，不 fallback) > 平台默认候选列表
+ * 优先级: env MOCKPLUS_PYTHON(仅用它，不 fallback) > 平台默认候选列表
  *   - Windows: python → py -3 → python3
  *   - 其他:    python3 → python
  */
@@ -12,7 +12,7 @@ export interface PythonCommand {
 
 /** 按优先级返回候选解释器 */
 export function getPythonCandidates(): PythonCommand[] {
-  const override = process.env.MOKE_PYTHON;
+  const override = process.env.MOCKPLUS_PYTHON || process.env.MOKE_PYTHON;
   if (override) {
     return [{ cmd: override, args: [] }];
   }

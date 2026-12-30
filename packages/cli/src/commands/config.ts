@@ -1,5 +1,5 @@
 /**
- * moke-mcp config 命令
+ * mockplus-mcp config 命令
  * 管理配置文件
  */
 

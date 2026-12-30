@@ -1,6 +1,6 @@
-# @moke-mcp/server
+# @mockplus-mcp/server
 
-Moke MCP Server —— 基于 MCP 协议，将摹客设计数据暴露为 AI 编码助手可消费的 Tools。对标 Figma MCP，支持设计上下文获取、截图、Design Token 提取、切图下载、代码生成和设计系统规范输出。
+Mockplus MCP Server —— 基于 MCP 协议，将摹客设计数据暴露为 AI 编码助手可消费的 Tools。对标 Figma MCP，支持设计上下文获取、截图、Design Token 提取、切图下载、代码生成和设计系统规范输出。
 
 ## 架构
 
@@ -8,11 +8,11 @@ Moke MCP Server —— 基于 MCP 协议，将摹客设计数据暴露为 AI 编
 AI Client (Trae/Cursor/Claude)
   │ stdio (MCP Protocol)
   ▼
-@moke-mcp/server          ← 本包
+@mockplus-mcp/server          ← 本包
   │ child_process
   ▼
 mockplus.py (Python)      ← mockplus-context 脚本
-  │ HTTP + Cookie
+  │ HTTP + 账号登录
   ▼
 app.mockplus.cn REST API  ← 摹客云服务
 ```
@@ -32,13 +32,13 @@ app.mockplus.cn REST API  ← 摹客云服务
 ## 安装
 
 ```bash
-npm install @moke-mcp/server
+npm install @mockplus-mcp/server
 ```
 
 ## 编程方式使用
 
 ```typescript
-import { startServer } from '@moke-mcp/server';
+import { startServer } from '@mockplus-mcp/server';
 
 // 启动 MCP Server（stdio 传输）
 await startServer();
@@ -53,9 +53,10 @@ process.on('SIGINT', async () => {
 
 | 变量 | 说明 | 必填 |
 |------|------|------|
-| `MOKE_COOKIE` | 摹客登录 Cookie | 是 |
+| `MOCKPLUS_USERNAME` | 摹客账号（邮箱或手机号） | 是 |
+| `MOCKPLUS_PASSWORD` | 摹客登录密码 | 是 |
 
-> Cookie 获取：浏览器登录 app.mockplus.cn → F12 → Application → Cookies → 复制全部 `name=value`，用 `; ` 连接。有效期约 30 天。
+> 启动后会自动登录，会话缓存到 `~/.config/mockplus/session`。
 
 ## 数据格式
 
@@ -100,7 +101,7 @@ _meta:
 ## 依赖
 
 - `@modelcontextprotocol/sdk` >= 1.0 — MCP 协议 SDK
-- Python 3 — 通过 child_process 调用 mockplus-context 脚本（自动探测 Windows: python → py -3 → python3，其他: python3 → python；可用环境变量 MOKE_PYTHON 指定）
+- Python 3 — 通过 child_process 调用 mockplus-context 脚本（自动探测 Windows: python → py -3 → python3，其他: python3 → python；可用环境变量 MOCKPLUS_PYTHON 指定）
 
 ## License
 

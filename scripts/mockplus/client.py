@@ -1,13 +1,16 @@
-"""client.py - Mockplus API/CDN 客户端 + cookie + cache 管理。
-   v0.5.0:cookie 默认放系统级 ~/.config/mockplus/cookie;cache 放 ~/.cache/mockplus/<APP_ID>/。
+"""client.py - Mockplus API/CDN 客户端 + 账号登录 + cache 管理。
+   登录读取环境变量 MOCKPLUS_USERNAME / MOCKPLUS_PASSWORD;
+   会话 cookie 缓存到 ~/.config/mockplus/session;cache 放 ~/.cache/mockplus/<APP_ID>/。
 """
+import http.cookiejar
 import json
 import os
 import re
 import sys
 import time
-import urllib.request
 import urllib.error
+import urllib.parse
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -18,6 +21,7 @@ from typing import List, Optional, Tuple
 # ============================================================
 
 API_HOST = "https://app.mockplus.cn"
+LOGIN_HOST = "https://user.mockplus.cn"
 CDN_HOST_RE = re.compile(r"^https://img(0[12])\.mockplus\.cn/")
 CACHE_TTL_SECONDS = 24 * 3600
 MAX_FALLBACK_STALE_SECONDS = 7 * 24 * 3600  # 离线回退最多接受 7 天旧缓存
@@ -45,38 +49,59 @@ def cookie_file_path() -> Path:
     env = os.environ.get("MOCKPLUS_COOKIE_FILE")
     if env:
         return Path(env)
-    return Path.home() / ".config" / "mockplus" / "cookie"
+    return Path.home() / ".config" / "mockplus" / "session"
+
+
+def read_credentials() -> Tuple[str, str]:
+    username = (os.environ.get("MOCKPLUS_USERNAME") or "").strip()
+    password = (os.environ.get("MOCKPLUS_PASSWORD") or "").strip()
+    return username, password
 
 
 # ============================================================
-# Cookie 读写
+# 会话 Cookie 读写(登录成功后的内部缓存,用户无需手工配置)
 # ============================================================
+
+_SESSION_COOKIE = ""
+
 
 def load_cookie() -> str:
-    env = os.environ.get("MOCKPLUS_COOKIE")
-    if env:
-        return env.strip()
+    """读取缓存会话。仅当缓存账号与当前 MOCKPLUS_USERNAME 一致时复用。"""
+    global _SESSION_COOKIE
+    if _SESSION_COOKIE:
+        return _SESSION_COOKIE
     fp = cookie_file_path()
-    if fp.exists():
-        text = fp.read_text(encoding="utf-8-sig")
-        return "".join(l for l in text.splitlines() if not l.startswith("#")).strip()
-    return ""
+    if not fp.exists():
+        return ""
+    text = fp.read_text(encoding="utf-8-sig")
+    cached_user = ""
+    lines = []
+    for line in text.splitlines():
+        if line.startswith("# username:"):
+            cached_user = line.split(":", 1)[1].strip()
+            continue
+        if line.startswith("#"):
+            continue
+        if line.strip():
+            lines.append(line.strip())
+    username, _password = read_credentials()
+    if username and cached_user and cached_user != username:
+        return ""
+    cookie = "".join(lines).strip()
+    if cookie:
+        _SESSION_COOKIE = cookie
+    return cookie
 
 
-def require_cookie() -> str:
-    c = load_cookie()
-    if not c:
-        print("ERR: cookie 未配置,运行 `mockplus cookie set`", file=sys.stderr)
-        sys.exit(10)
-    return c
-
-
-def write_cookie(content: str) -> None:
+def write_cookie(content: str, username: str = "") -> None:
+    global _SESSION_COOKIE
     fp = cookie_file_path()
     fp.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     set_at = int(time.time())
     expires_at = set_at + COOKIE_TTL_DAYS * 86400
+    user = username or read_credentials()[0]
     body = (
+        f"# username: {user}\n"
         f"# set_at: {set_at}\n"
         f"# expires_at: {expires_at}\n"
         f"{content.strip()}\n"
@@ -84,12 +109,101 @@ def write_cookie(content: str) -> None:
     fp.write_bytes(body.encode("utf-8"))
     os.chmod(fp.parent, 0o700)
     os.chmod(fp, 0o600)
+    _SESSION_COOKIE = content.strip()
+
+
+def clear_session() -> None:
+    global _SESSION_COOKIE
+    _SESSION_COOKIE = ""
+    fp = cookie_file_path()
+    if fp.exists():
+        fp.unlink()
+
+
+def _cookie_header_from_jar(cj: http.cookiejar.CookieJar) -> str:
+    parts = []
+    seen = set()
+    for c in cj:
+        if c.name in seen:
+            continue
+        seen.add(c.name)
+        parts.append(f"{c.name}={c.value}")
+    return "; ".join(parts)
+
+
+def login(force: bool = False) -> str:
+    """用 MOCKPLUS_USERNAME / MOCKPLUS_PASSWORD 登录,返回 Cookie Header。"""
+    if not force:
+        cached = load_cookie()
+        if cached:
+            return cached
+
+    username, password = read_credentials()
+    if not username or not password:
+        print("ERR: 未配置 MOCKPLUS_USERNAME / MOCKPLUS_PASSWORD", file=sys.stderr)
+        sys.exit(10)
+
+    cj = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    payload = urllib.parse.urlencode({
+        "account": username,
+        "password": password,
+        "next": f"{API_HOST}/app",
+        "source": "",
+        "plugin_code": "",
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        f"{LOGIN_HOST}/signin",
+        data=payload,
+        method="POST",
+        headers={
+            **DEFAULT_HEADERS,
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "Origin": LOGIN_HOST,
+            "Referer": f"{LOGIN_HOST}/signin",
+            "X-Requested-With": "XMLHttpRequest",
+        },
+    )
+    try:
+        with opener.open(req, timeout=20) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        print(f"ERR: 登录请求失败 HTTP {e.code}", file=sys.stderr)
+        sys.exit(15)
+    except urllib.error.URLError as e:
+        print(f"ERR: 登录网络错误 {e.reason}", file=sys.stderr)
+        sys.exit(14)
+
+    if body.get("code") != 0:
+        print(f"ERR: 登录失败: {body.get('message') or '未知错误'}", file=sys.stderr)
+        sys.exit(15)
+
+    cookie = _cookie_header_from_jar(cj)
+    if "ds.sid=" not in cookie:
+        print("ERR: 登录成功但未拿到会话 Cookie", file=sys.stderr)
+        sys.exit(15)
+    write_cookie(cookie, username=username)
+    return cookie
+
+
+def require_cookie() -> str:
+    cookie = load_cookie()
+    if cookie:
+        return cookie
+    return login(force=True)
 
 
 def cookie_status() -> dict:
-    """返回 {path, exists, mode?, set_at?, expires_at?, days_left?}。"""
+    """返回登录配置与会话缓存状态。"""
+    username, password = read_credentials()
     fp = cookie_file_path()
-    out = {"path": str(fp), "exists": fp.exists()}
+    out = {
+        "path": str(fp),
+        "exists": fp.exists(),
+        "username_configured": bool(username),
+        "password_configured": bool(password),
+        "username": username,
+    }
     if not fp.exists():
         return out
     out["mode"] = oct(fp.stat().st_mode & 0o777)
@@ -100,8 +214,9 @@ def cookie_status() -> dict:
                 out["set_at"] = int(line.split(":", 1)[1].strip())
             elif line.startswith("# expires_at:"):
                 out["expires_at"] = int(line.split(":", 1)[1].strip())
+            elif line.startswith("# username:"):
+                out["cached_username"] = line.split(":", 1)[1].strip()
         except (ValueError, IndexError):
-            # 损坏的注释行，跳过
             pass
     if "expires_at" in out:
         out["days_left"] = (out["expires_at"] - int(time.time())) // 86400
@@ -112,7 +227,8 @@ def cookie_status() -> dict:
 # HTTP 基础
 # ============================================================
 
-def _get(path_or_url: str, cookie: Optional[str] = None, timeout: int = 20) -> bytes:
+def _get(path_or_url: str, cookie: Optional[str] = None, timeout: int = 20,
+         retry_login: bool = True) -> bytes:
     url = path_or_url if path_or_url.startswith("http") else f"{API_HOST}{path_or_url}"
     req = urllib.request.Request(url, headers=dict(DEFAULT_HEADERS))
     if cookie:
@@ -121,6 +237,10 @@ def _get(path_or_url: str, cookie: Optional[str] = None, timeout: int = 20) -> b
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.read()
     except urllib.error.HTTPError as e:
+        if e.code in (401, 403) and cookie and retry_login:
+            print("WARN: 会话失效,正在重新登录", file=sys.stderr)
+            fresh = login(force=True)
+            return _get(path_or_url, cookie=fresh, timeout=timeout, retry_login=False)
         print(f"HTTP {e.code} {url}", file=sys.stderr)
         raise
     except urllib.error.URLError as e:
@@ -296,8 +416,23 @@ def get_page_data_cached(app_id: str, page_meta: dict, refresh: bool = False) ->
     return data
 
 
+def fetch_user_info() -> dict:
+    """登录后拉取 /api/v1/user/info,用于联通性检查。"""
+    cookie = require_cookie()
+    raw = _get("/api/v1/user/info", cookie=cookie)
+    data = json.loads(raw)
+    if data.get("code") != 0:
+        print(f"ERR: user/info code={data.get('code')} msg={data.get('message')}", file=sys.stderr)
+        sys.exit(15)
+    payload = data.get("payload")
+    if not isinstance(payload, dict):
+        print("ERR: user/info 响应结构异常", file=sys.stderr)
+        sys.exit(21)
+    return payload
+
+
 def test_cookie_api(app_id: str) -> int:
-    """cookie test <APP_ID> 实现:返回退出码。"""
+    """login test <APP_ID> 实现:返回退出码。"""
     try:
         idx = fetch_index(app_id, refresh=True)
         pages, _groups = flatten_pages(idx)
@@ -305,6 +440,28 @@ def test_cookie_api(app_id: str) -> int:
         return 0
     except SystemExit:
         return 15
+    except Exception as e:
+        print(f"ERR: {e}", file=sys.stderr)
+        return 14
+
+
+def test_login() -> int:
+    """登录并联通 user/info。"""
+    try:
+        login(force=True)
+        info = fetch_user_info()
+        name = info.get("name") or info.get("username") or ""
+        team = info.get("defaultIDocTeamID") or info.get("defaultTeamID") or ""
+        print(json.dumps({
+            "ok": True,
+            "name": name,
+            "teamId": team,
+            "userId": info.get("id"),
+        }, ensure_ascii=False))
+        print(f"OK: 登录成功 name={name} team={team}", file=sys.stderr)
+        return 0
+    except SystemExit as e:
+        return int(e.code) if isinstance(e.code, int) else 15
     except Exception as e:
         print(f"ERR: {e}", file=sys.stderr)
         return 14

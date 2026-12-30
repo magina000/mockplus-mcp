@@ -127,7 +127,7 @@ export interface SliceInfo {
   height: number;
 }
 
-/** cookie 状态 */
+/** 登录/会话状态 */
 export interface CookieStatus {
   path: string;
   exists: boolean;
@@ -135,6 +135,10 @@ export interface CookieStatus {
   set_at?: number;
   expires_at?: number;
   days_left?: number;
+  username_configured?: boolean;
+  password_configured?: boolean;
+  username?: string;
+  cached_username?: string;
 }
 
 /** Python 子进程执行结果 */

@@ -1,5 +1,5 @@
 /**
- * Moke MCP Server 入口
+ * Mockplus MCP Server 入口
  * 通过 Python 子进程调用 mockplus-context 获取设计数据
  */
 
@@ -25,15 +25,18 @@ export {
   fetchAllAssets,
   downloadImages,
   verifyPythonEnv,
+  checkCookieStatus,
+  testLogin,
+  clearCookie,
 } from './api/client.js';
 export { extractVariables, generateDesignSystemRules } from './services/variable-extract.service.js';
 export { getDesignScreenshot } from './services/screenshot.service.js';
 export { buildPageTreeXml } from './services/design-context.service.js';
 
-/** 启动 Moke MCP Server */
+/** 启动 Mockplus MCP Server */
 export async function startServer(_options: ServerOptions = {}): Promise<void> {
   logger.info('══════════════════════════════════════');
-  logger.info(`  Moke MCP Server v${VERSION}`);
+  logger.info(`  Mockplus MCP Server v${VERSION}`);
   logger.info('  摹客设计数据 → AI 编码助手');
   logger.info('  数据源: HTTP API (mockplus-context)');
   logger.info('══════════════════════════════════════');
@@ -44,19 +47,19 @@ export async function startServer(_options: ServerOptions = {}): Promise<void> {
   if (!pythonOk) {
     logger.warn('[Server] 未检测到 Python 3，请确保已安装 Python 3');
     logger.warn('[Server] 安装: macOS brew install python3；Windows 从 https://www.python.org/downloads/ 安装(或 winget install Python.Python.3)');
-    logger.warn('[Server] 也可通过环境变量 MOKE_PYTHON 指定解释器路径');
+    logger.warn('[Server] 也可通过环境变量 MOCKPLUS_PYTHON 指定解释器路径');
   } else {
     logger.info('[Server] Python 3 环境就绪');
   }
 
-  // 检查 Cookie 配置
-  if (process.env.MOKE_COOKIE) {
-    logger.info('[Server] 已检测到 MOKE_COOKIE 环境变量');
+  // 检查账号配置
+  if (process.env.MOCKPLUS_USERNAME && process.env.MOCKPLUS_PASSWORD) {
+    logger.info('[Server] 已检测到 MOCKPLUS_USERNAME / MOCKPLUS_PASSWORD');
   } else {
-    logger.info('[Server] 未设置 MOKE_COOKIE 环境变量');
-    logger.info('[Server] 可通过以下方式配置 Cookie:');
-    logger.info('[Server]   export MOKE_COOKIE="你的cookie"');
-    logger.info('[Server]   或运行: moke-mcp cookie set');
+    logger.info('[Server] 未完整设置 MOCKPLUS_USERNAME / MOCKPLUS_PASSWORD');
+    logger.info('[Server] 请配置环境变量:');
+    logger.info('[Server]   MOCKPLUS_USERNAME=你的摹客账号');
+    logger.info('[Server]   MOCKPLUS_PASSWORD=你的摹客密码');
   }
 
   // 创建 MCP Server 并注册 Tools

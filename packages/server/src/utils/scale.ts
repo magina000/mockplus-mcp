@@ -1,6 +1,6 @@
 /**
  * 输出缩放系数解析
- * 优先级: 显式参数(如 CLI --scale) > env MOKE_SCALE > 项目 .moke-mcp.json 的 output.scale > 默认 1
+ * 优先级: 显式参数(如 CLI --scale) > env MOCKPLUS_SCALE > 项目 .mockplus-mcp.json 的 output.scale > 默认 1
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -17,12 +17,14 @@ function parseScale(v: unknown): number | undefined {
   return undefined;
 }
 
-/** 从项目 .moke-mcp.json 读取 output.scale */
+/** 从项目 .mockplus-mcp.json 读取 output.scale */
 function readConfigScale(cwd: string): number | undefined {
   try {
-    const fp = path.join(cwd, '.moke-mcp.json');
-    if (!fs.existsSync(fp)) return undefined;
-    const raw = JSON.parse(fs.readFileSync(fp, 'utf-8'));
+    const fp = path.join(cwd, '.mockplus-mcp.json');
+    const legacy = path.join(cwd, '.moke-mcp.json');
+    const target = fs.existsSync(fp) ? fp : (fs.existsSync(legacy) ? legacy : '');
+    if (!target) return undefined;
+    const raw = JSON.parse(fs.readFileSync(target, 'utf-8'));
     return parseScale(raw?.output?.scale);
   } catch {
     return undefined;
@@ -43,6 +45,7 @@ export function resolveScale(options: {
   const { env = process.env, cwd = process.cwd(), explicit } = options;
   return (
     parseScale(explicit)
+    ?? parseScale(env.MOCKPLUS_SCALE)
     ?? parseScale(env.MOKE_SCALE)
     ?? readConfigScale(cwd)
     ?? DEFAULT_SCALE

@@ -98,25 +98,64 @@ class TestSliceManifest(unittest.TestCase):
 class TestCookieStatus(unittest.TestCase):
     def test_missing_cookie(self):
         with tempfile.TemporaryDirectory() as td:
-            fp = Path(td) / "cookie"
-            with mock.patch.dict(os.environ, {"MOCKPLUS_COOKIE_FILE": str(fp)}):
+            fp = Path(td) / "session"
+            with mock.patch.dict(os.environ, {
+                "MOCKPLUS_COOKIE_FILE": str(fp),
+                "MOCKPLUS_USERNAME": "",
+                "MOCKPLUS_PASSWORD": "",
+            }):
+                client._SESSION_COOKIE = ""
                 st = client.cookie_status()
                 self.assertFalse(st["exists"])
                 self.assertEqual(st["path"], str(fp))
+                self.assertFalse(st["username_configured"])
+                self.assertFalse(st["password_configured"])
 
     def test_cookie_with_dates(self):
         with tempfile.TemporaryDirectory() as td:
-            fp = Path(td) / "cookie"
+            fp = Path(td) / "session"
             now = int(time.time())
             fp.write_text(
+                f"# username: 18800000000\n"
                 f"# set_at: {now}\n"
                 f"# expires_at: {now + 30 * 86400}\n"
                 "abc=123;\n", encoding="utf-8")
-            with mock.patch.dict(os.environ, {"MOCKPLUS_COOKIE_FILE": str(fp)}):
+            with mock.patch.dict(os.environ, {
+                "MOCKPLUS_COOKIE_FILE": str(fp),
+                "MOCKPLUS_USERNAME": "18800000000",
+            }):
+                client._SESSION_COOKIE = ""
                 st = client.cookie_status()
                 self.assertTrue(st["exists"])
                 self.assertEqual(st["set_at"], now)
                 self.assertEqual(st["days_left"], 30)
+                self.assertEqual(client.load_cookie(), "abc=123;")
+
+    def test_cached_session_ignored_when_username_changes(self):
+        with tempfile.TemporaryDirectory() as td:
+            fp = Path(td) / "session"
+            fp.write_text(
+                "# username: old-user\n"
+                "ds.sid=abc;\n", encoding="utf-8")
+            with mock.patch.dict(os.environ, {
+                "MOCKPLUS_COOKIE_FILE": str(fp),
+                "MOCKPLUS_USERNAME": "new-user",
+            }):
+                client._SESSION_COOKIE = ""
+                self.assertEqual(client.load_cookie(), "")
+
+    def test_require_cookie_without_credentials_exits(self):
+        with tempfile.TemporaryDirectory() as td:
+            fp = Path(td) / "session"
+            with mock.patch.dict(os.environ, {
+                "MOCKPLUS_COOKIE_FILE": str(fp),
+                "MOCKPLUS_USERNAME": "",
+                "MOCKPLUS_PASSWORD": "",
+            }):
+                client._SESSION_COOKIE = ""
+                with self.assertRaises(SystemExit) as cm:
+                    client.require_cookie()
+                self.assertEqual(cm.exception.code, 10)
 
 
 class TestStaleFallback(unittest.TestCase):

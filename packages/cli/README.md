@@ -1,19 +1,19 @@
-# @moke-mcp/cli
+# @mockplus-mcp/cli
 
-摹客 MCP 命令行工具 —— 启动 Moke MCP Server，将摹客设计数据接入 AI 编码助手（Trae / Cursor / Claude Code / VS Code Copilot）。
+摹客 MCP 命令行工具 —— 启动 Mockplus MCP Server，将摹客设计数据接入 AI 编码助手（Trae / Cursor / Claude Code / VS Code Copilot）。
 
 ## 安装
 
 ```bash
-npm install -g @moke-mcp/cli@latest
+npm install -g @mockplus-mcp/cli@latest
 ```
 
-> `@moke-mcp/cli` 内置了 `@moke-mcp/server` 和 Python 脚本，安装后无需额外配置即可使用。
+> `@mockplus-mcp/cli` 内置了 `@mockplus-mcp/server` 和 Python 脚本，安装后无需额外配置即可使用。
 
 验证安装：
 
 ```bash
-moke-mcp --help
+mockplus-mcp --help
 ```
 
 ## npx 免安装使用
@@ -23,11 +23,12 @@ moke-mcp --help
 ```json
 {
   "mcpServers": {
-    "moke-mcp": {
+    "mockplus-mcp": {
       "command": "npx",
-      "args": ["-y", "@moke-mcp/cli@latest", "serve"],
+      "args": ["-y", "@mockplus-mcp/cli@latest", "serve"],
       "env": {
-        "MOKE_COOKIE": "你的cookie"
+        "MOCKPLUS_USERNAME": "邮箱或手机号",
+        "MOCKPLUS_PASSWORD": "登录密码"
       }
     }
   }
@@ -36,27 +37,20 @@ moke-mcp --help
 
 `npx -y` 会自动下载并缓存，首次使用稍慢，后续秒开。
 
-## Cookie 配置
+## 账号配置
 
-Moke MCP 通过摹客 REST API 获取设计数据，需要配置 Cookie 认证。支持三种方式：
-
-### 方式 1：环境变量（推荐）
+Mockplus MCP 通过摹客 REST API 获取设计数据，需要配置账号密码：
 
 ```bash
-export MOKE_COOKIE="你的cookie"
+export MOCKPLUS_USERNAME="邮箱或手机号"
+export MOCKPLUS_PASSWORD="登录密码"
 ```
 
-### 方式 2：交互式配置
+验证联通：
 
 ```bash
-moke-mcp cookie set
+mockplus-mcp login test
 ```
-
-### 方式 3：手动写入文件
-
-将 Cookie 写入 `~/.config/mockplus/cookie`。
-
-> 获取 Cookie：浏览器登录 app.mockplus.cn → F12 → Application → Cookies → **全量复制**该域名下所有 `key=value` 键值对，按 **Header String** 格式用 `; ` 连接（如 `k1=v1; k2=v2`）。
 
 ## 命令参考
 
@@ -64,18 +58,18 @@ moke-mcp cookie set
 
 | 命令 | 说明 |
 |------|------|
-| `init` | 初始化项目配置，生成 `.moke-mcp.json` |
+| `init` | 初始化项目配置，生成 `.mockplus-mcp.json` |
 | `serve` | 启动 MCP Server（stdio 传输，供 AI 客户端调用） |
 | `config` | 查看/管理配置文件 |
 
-### Cookie 管理
+### 登录管理
 
 | 命令 | 说明 |
 |------|------|
-| `cookie set` | 交互式设置 Cookie |
-| `cookie status` | 查看 Cookie 状态（路径、有效期） |
-| `cookie clear` | 清除 Cookie |
-| `cookie guide` | 显示 Cookie 获取教程 |
+| `login status` | 查看账号配置和会话状态 |
+| `login test` | 使用环境变量账号登录并验证联通 |
+| `login clear` | 清除本地会话缓存 |
+| `login guide` | 显示账号登录配置指南 |
 
 ### Tool 命令组（本地调用 MCP Tools）
 
@@ -97,7 +91,7 @@ moke-mcp cookie set
 # get_design_context / get_design_data 选项
 --format yaml|json     # 输出格式，默认 yaml
 --raw                  # 输出未蒸馏原文（默认是蒸馏压缩后的数据）
---scale <num>          # （可选）单位缩放系数，如 0.5；覆盖 MOKE_SCALE/项目配置
+--scale <num>          # （可选）单位缩放系数，如 0.5；覆盖 MOCKPLUS_SCALE/项目配置
 -o, --out <path>       # 导出到文件
 
 # get_screenshot 选项
@@ -117,38 +111,39 @@ moke-mcp cookie set
 
 ```bash
 # 查看页面树
-moke-mcp tool get_metadata "https://app.mockplus.cn/app/xxx/develop/design/yyy"
+mockplus-mcp tool get_metadata "https://app.mockplus.cn/app/xxx/develop/design/yyy"
 
 # 获取设计数据并导出为 JSON
-moke-mcp tool get_design_context "https://app.mockplus.cn/app/xxx/develop/design/yyy" \
+mockplus-mcp tool get_design_context "https://app.mockplus.cn/app/xxx/develop/design/yyy" \
   --format json -o design.json
 
 # 按 ios2x 逻辑单位输出（物理像素 ÷ 2；可选，默认输出画布原始像素值）
-moke-mcp tool get_design_context "https://app.mockplus.cn/app/xxx/develop/design/yyy" \
+mockplus-mcp tool get_design_context "https://app.mockplus.cn/app/xxx/develop/design/yyy" \
   --scale 0.5
 
 # 获取截图
-moke-mcp tool get_screenshot "https://app.mockplus.cn/app/xxx/develop/design/yyy" \
+mockplus-mcp tool get_screenshot "https://app.mockplus.cn/app/xxx/develop/design/yyy" \
   -o ./preview.png
 
 # 提取设计变量
-moke-mcp tool get_variable_defs "https://app.mockplus.cn/app/xxx/develop/design/yyy"
+mockplus-mcp tool get_variable_defs "https://app.mockplus.cn/app/xxx/develop/design/yyy"
 
 # 生成 Tailwind 设计规范
-moke-mcp tool create_design_system_rules "https://app.mockplus.cn/app/xxx/develop/design/yyy" \
+mockplus-mcp tool create_design_system_rules "https://app.mockplus.cn/app/xxx/develop/design/yyy" \
   --framework react --style tailwind
 ```
 
-> **scale 说明（非必填，默认 `1`）**：设计稿原始数值基于 Sketch 画布像素，默认 `scale = 1` 输出原始像素值，通常无需设置。仅特殊需求（如按 ios2x 出逻辑单位）时才配置，如 `--scale 0.5`。解析优先级：`--scale` > 环境变量 `MOKE_SCALE` > 项目 `.moke-mcp.json` 的 `output.scale` > 默认 `1`。启用后 `metadata.scale` 记录系数，数值已换算，勿按 device 倍率二次缩放。
+> **scale 说明（非必填，默认 `1`）**：设计稿原始数值基于 Sketch 画布像素，默认 `scale = 1` 输出原始像素值，通常无需设置。仅特殊需求（如按 ios2x 出逻辑单位）时才配置，如 `--scale 0.5`。解析优先级：`--scale` > 环境变量 `MOCKPLUS_SCALE` > 项目 `.mockplus-mcp.json` 的 `output.scale` > 默认 `1`。启用后 `metadata.scale` 记录系数，数值已换算，勿按 device 倍率二次缩放。
 
 ## 快速开始
 
 ```bash
-# 1. 配置 Cookie
-export MOKE_COOKIE="你的cookie"
+# 1. 配置账号
+export MOCKPLUS_USERNAME="邮箱或手机号"
+export MOCKPLUS_PASSWORD="登录密码"
 
 # 2. 启动 MCP Server
-moke-mcp serve
+mockplus-mcp serve
 ```
 
 ## AI 编辑器 MCP 配置
@@ -160,11 +155,12 @@ moke-mcp serve
 ```json
 {
   "mcpServers": {
-    "moke-mcp": {
-      "command": "moke-mcp",
+    "mockplus-mcp": {
+      "command": "mockplus-mcp",
       "args": ["serve"],
       "env": {
-        "MOKE_COOKIE": "你的cookie"
+        "MOCKPLUS_USERNAME": "邮箱或手机号",
+        "MOCKPLUS_PASSWORD": "登录密码"
       }
     }
   }
@@ -178,11 +174,12 @@ moke-mcp serve
 ```json
 {
   "mcpServers": {
-    "moke-mcp": {
-      "command": "moke-mcp",
+    "mockplus-mcp": {
+      "command": "mockplus-mcp",
       "args": ["serve"],
       "env": {
-        "MOKE_COOKIE": "你的cookie"
+        "MOCKPLUS_USERNAME": "邮箱或手机号",
+        "MOCKPLUS_PASSWORD": "登录密码"
       }
     }
   }
@@ -196,12 +193,13 @@ moke-mcp serve
 ```json
 {
   "servers": {
-    "moke-mcp": {
+    "mockplus-mcp": {
       "type": "stdio",
-      "command": "moke-mcp",
+      "command": "mockplus-mcp",
       "args": ["serve"],
       "env": {
-        "MOKE_COOKIE": "你的cookie"
+        "MOCKPLUS_USERNAME": "邮箱或手机号",
+        "MOCKPLUS_PASSWORD": "登录密码"
       }
     }
   }
@@ -218,11 +216,12 @@ moke-mcp serve
 ```json
 {
   "mcpServers": {
-    "moke-mcp": {
-      "command": "moke-mcp",
+    "mockplus-mcp": {
+      "command": "mockplus-mcp",
       "args": ["serve"],
       "env": {
-        "MOKE_COOKIE": "你的cookie"
+        "MOCKPLUS_USERNAME": "邮箱或手机号",
+        "MOCKPLUS_PASSWORD": "登录密码"
       }
     }
   }
@@ -236,11 +235,12 @@ moke-mcp serve
 ```json
 {
   "mcpServers": {
-    "moke-mcp": {
-      "command": "moke-mcp",
+    "mockplus-mcp": {
+      "command": "mockplus-mcp",
       "args": ["serve"],
       "env": {
-        "MOKE_COOKIE": "你的cookie"
+        "MOCKPLUS_USERNAME": "邮箱或手机号",
+        "MOCKPLUS_PASSWORD": "登录密码"
       }
     }
   }
@@ -252,7 +252,7 @@ moke-mcp serve
 ## 前置要求
 
 - Node.js >= 18
-- Python 3（macOS: brew install python3；Windows: 从 python.org 安装或 winget install Python.Python.3。可用环境变量 MOKE_PYTHON 指定解释器路径）
+- Python 3（macOS: brew install python3；Windows: 从 python.org 安装或 winget install Python.Python.3。可用环境变量 MOCKPLUS_PYTHON 指定解释器路径）
 
 ## License
 

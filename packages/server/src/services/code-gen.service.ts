@@ -446,7 +446,7 @@ function generateSwiftSnapKit(data: DesignData, scale: number): string {
   const header = `import UIKit
 import SnapKit
 
-// 由 Moke MCP code-gen 生成 (framework: swift, SnapKit 布局)
+// 由 Mockplus MCP code-gen 生成 (framework: swift, SnapKit 布局)
 // 设计稿: ${data.metadata?.name ?? ''} (${width}x${height}, ${data.metadata?.device ?? ''}) → 逻辑坐标已 /${scale}
 
 final class DesignView: UIView {

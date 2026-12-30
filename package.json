@@ -1,7 +1,7 @@
 {
-  "name": "moke-mcp",
+  "name": "mockplus-mcp",
   "private": true,
-  "description": "Moke MCP Server - 摹客设计数据到 AI 编码助手的 MCP 桥梁",
+  "description": "Mockplus MCP Server - 摹客设计数据到 AI 编码助手的 MCP 桥梁",
   "license": "MIT",
   "scripts": {
     "build": "pnpm -r build",
