@@ -1,0 +1,135 @@
+packages/cli/src/commands/login.ts
+  s_706da23512e831::t_c7227be778be0a 2-3,39,60,63,68,107,111,121,125-133,137-138,140-150,154,158-163,170,173,176,179-185,188-191,193-194,196,198-199,202-203,205,207-217,221-222,224
+packages/cli/src/index.ts
+  s_706da23512e831::t_d21306e8b4fad2 3,11,18,24,56-58,60-62,64,67-69,71,74,76,78,81,83,85
+packages/cli/src/utils/config-file.ts
+  s_706da23512e831::t_86c5fe81baccc7 24,27,43-50,52-53,59,66-67,74,77,100-103,109,111-112,121,123-124,133,136-137
+packages/server/src/utils/scale.ts
+  s_706da23512e831::t_209488191e2c51 48
+  s_706da23512e831::t_78eb6353feee31 3
+  s_706da23512e831::t_452232229f61ef 20,23-27
+packages/server/package.json
+  s_706da23512e831::t_0a04408ba5e477 2
+  s_706da23512e831::t_a869d34bd0463d 5-14
+packages/server/src/api/types.ts
+  s_706da23512e831::t_1e65d45e6b15bd 130,138-141
+packages/cli/src/commands/tool.ts
+  s_706da23512e831::t_2485f6b450edb4 218,225
+  s_706da23512e831::t_504b40c1a7e3a0 60,165
+  s_706da23512e831::t_655c397c31b1f7 82
+  s_706da23512e831::t_af5b3dbb9ed4ba 76
+  s_706da23512e831::t_e95814b07be263 2
+  s_706da23512e831::t_973fb77e30c9ba 23
+  s_706da23512e831::t_f5b4281931a45e 95
+packages/cli/src/commands/init.ts
+  s_706da23512e831::t_984dd6b20b3fea 2,11,13,15,35-37,39,41
+package.json
+  s_706da23512e831::t_7b3b09fc210757 2,4
+packages/cli/src/commands/serve.ts
+  s_706da23512e831::t_3b20a9aa0f23b4 2-3,7,14,20-21,23-25
+.gitignore
+  s_706da23512e831::t_0a5266561527b7 26
+  s_706da23512e831::t_a4fd0920e8084e 6
+scripts/mockplus/mockplus.py
+  s_706da23512e831::t_1e828cd863d80f 3
+  s_706da23512e831::t_a06b2d77b5a0b3 25
+  s_706da23512e831::t_690657fa95bbf9 60-67,69
+  s_706da23512e831::t_7a30759e5b5164 83,86-87
+packages/cli/package.json
+  s_706da23512e831::t_0f2f5294c04481 17
+  s_706da23512e831::t_3825e90c74097c 2
+  s_706da23512e831::t_5ab0ed2ba89405 5-14
+  s_706da23512e831::t_e15e5def101525 32
+packages/server/src/api/client.ts
+  s_706da23512e831::t_8c41b26855d5cd 172-175,181-182
+  s_706da23512e831::t_0f40114a1160ba 142
+  s_706da23512e831::t_417770ccdcb1ec 198,200,202
+  s_706da23512e831::t_74be096539ed72 388,390-391,393-394,399,403-407,411,413,415
+  s_706da23512e831::t_63298959085324 158
+packages/server/src/utils/logger.ts
+  s_706da23512e831::t_89597152ab52c4 20
+packages/server/tests/client.test.ts
+  s_706da23512e831::t_3a488fbc403930 4
+  s_706da23512e831::t_eff6fb0af41f71 70,74,76
+packages/cli/src/commands/config.ts
+  s_706da23512e831::t_1603d23dc5717a 2
+packages/server/src/utils/python.ts
+  s_706da23512e831::t_d85dfe9eebbae4 3
+  s_706da23512e831::t_c25a1616984835 15
+packages/server/src/mcp/server.ts
+  s_706da23512e831::t_b51f1e73001958 31
+  s_706da23512e831::t_5a0fd182c6b043 105
+scripts/test-py.mjs
+  s_706da23512e831::t_2be7a2bf4a9b14 19-21
+  s_706da23512e831::t_27d806ceb24e64 36
+  s_706da23512e831::t_fa5ad1ac3ce664 6
+README.md
+  h_cfb5cef53a080f 74
+  s_706da23512e831::t_87161ba872da66 515
+  s_706da23512e831::t_04bc7257ce2ebf 1,44,55,61-62,68,120,137,139,158,160,182,184,203,206,225,227,275-277,351-352,361-362,365-366,369,371,374-375,378-379,388,391,395,398,402,406,409,454,467,478-479,503,521,523,546
+  s_706da23512e831::t_1c3af8fca345fe 354-358
+  s_706da23512e831::t_2dde9bb4019fcb 463
+  s_706da23512e831::t_585552ad199c1e 493,495,497,499
+  s_706da23512e831::t_9e11d555f06bea 75
+  s_706da23512e831::t_1dcf98904d7c8e 115-117
+  s_706da23512e831::t_37865d0c69b163 141-142,162-163,186-187,208-209,229-230
+  s_706da23512e831::t_74d7c93f6893cc 482
+  s_706da23512e831::t_27dc13f96f3844 83,85,88-89,92,94-96,99,101,106-107
+scripts/mockplus/tests/test_parser.py
+  s_706da23512e831::t_350fe3fa2c4191 1-39
+scripts/mockplus/tests/test_client.py
+  s_706da23512e831::t_1a127b2cc00695 101-107,111-112,116,119,123-127,132-158
+scripts/mockplus/client.py
+  s_706da23512e831::t_94c759743ba2b9 24
+  s_706da23512e831::t_b873befd70891a 230-231,240-243
+  s_706da23512e831::t_94f2e0911291a5 1-3,5,12-13,53-54,465-469
+  s_706da23512e831::t_46203a5afcec4c 52,55-58,62,65,68-93,96-97,102,104,112-193,197-198,200-206,217-218
+  s_706da23512e831::t_0307c31541519f 419-433,435,448-464
+packages/cli/README.md
+  s_706da23512e831::t_04bc7257ce2ebf 1,3,8,11,16,26,28,61,94,114,117,121,125,129,132,136,146,158-159,177-178,196,198,219-220,238-239,255
+  s_706da23512e831::t_f6c605674b6f13 40,42,45-46,49,52
+  s_706da23512e831::t_ced41c34f984f1 65,69-72
+  s_706da23512e831::t_2d25bd6647877d 30-31,162-163,181-182,201-202,223-224,242-243
+  s_706da23512e831::t_9f0b556890be2e 141-143
+packages/server/src/services/code-gen.service.ts
+  s_706da23512e831::t_d0e2e5f9b09ef5 449
+packages/server/README.md
+  s_706da23512e831::t_53ccd2a357f75b 56-57,59
+  s_706da23512e831::t_39d078d8aeb48a 15
+  s_706da23512e831::t_04bc7257ce2ebf 1,3,11,35,41,104
+packages/server/src/utils/error-handler.ts
+  s_706da23512e831::t_3639918d22f4ca 7-8,15,20,27-28,31-34,36,41,55
+packages/server/src/index.ts
+  s_706da23512e831::t_59ec84ab27aacf 28-30
+  s_706da23512e831::t_6de2c30e4ea5c0 36,39,50,55-57,59-62
+  s_706da23512e831::t_8ff767e32ac5aa 2
+scripts/mockplus/cli.py
+  s_706da23512e831::t_1ec109932b30de 21,24-25,28-30,37-48,52-53
+packages/cli/package-lock.json
+  s_706da23512e831::t_71cb952b2ed419 2,8,12,17,558,560
+packages/server/package-lock.json
+  s_706da23512e831::t_2cf27a2acb19fc 2,8
+pnpm-lock.yaml
+  s_706da23512e831::t_e8ddb714b7a32e 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "af3a5857edf8228d5650c69063c6e8666b379fbc",
+  "prompts": {},
+  "humans": {
+    "h_cfb5cef53a080f": {
+      "author": "蔡敏杰 <1070319748@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_706da23512e831": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5d788405-1495-4e9b-9707-916587576bb7",
+        "model": "headless"
+      },
+      "human_author": "蔡敏杰 <1070319748@qq.com>"
+    }
+  }
+}
